@@ -1,12 +1,12 @@
 # Source code
 
-- `retail_analysis.py`: data checks, summary tables and exploratory charts.
-- `forecasting.py`: lag-feature construction, time-based holdout and baseline/model comparison.
+- `retail_sales.py`: schema checks, data-quality report, calendar and lag features, EDA charts, and rolling one-step forecasting evaluation.
+- `run_analysis.py` (project root): command-line entry point.
 
-Run the complete workflow from the project directory with:
+Run from the project directory:
 
 ```bash
-python run_project.py
+python run_analysis.py --data data/train.csv --output outputs
 ```
 
-The scripts expect the competition's `train.csv` at `data/raw/train.csv`.
+The code intentionally does not include raw competition data or pre-filled performance claims.
