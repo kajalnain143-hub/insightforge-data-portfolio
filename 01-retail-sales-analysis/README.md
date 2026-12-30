@@ -1,39 +1,89 @@
 # Retail Sales Intelligence
 
-**Status: In progress**
+**InsightForge | Project 01 | Python · EDA · Forecasting**
 
-## Objective
-Explore historical retail sales data to understand sales patterns, differences across product families and stores, and the factors that may influence demand. The goal is to turn the analysis into useful business recommendations.
+## Business question
+
+How do sales vary across time, stores and product families, and can recent sales history help estimate next-day demand?
+
+This project uses the public **Store Sales - Time Series Forecasting** competition dataset from Corporación Favorita. The analysis is designed as a reproducible business case study rather than a collection of disconnected charts.
 
 ## Dataset
-The current working dataset contains approximately:
-- 3,000,888 training records
-- 54 stores
-- 33 product families
-- Dates from 2013-01-01 to 2017-08-15
 
-The dataset is based on the Kaggle Store Sales - Time Series Forecasting competition. Refer to the original competition page for the data and licensing/usage details:
+Source: [Kaggle — Store Sales: Time Series Forecasting](https://www.kaggle.com/competitions/store-sales-time-series-forecasting)
 
-https://www.kaggle.com/competitions/store-sales-time-series-forecasting
+The training file is expected to contain approximately 3,000,888 observations across 54 stores and 33 product families, covering 2013-01-01 to 2017-08-15.
 
-Raw data is intentionally not committed to this repository. Download it from the source and place the required files in a local `data/raw/` directory.
+Download `train.csv` and place it at `data/train.csv`. See [data setup](./data/README.md). Raw data and generated outputs are excluded from Git.
 
-## Planned analysis
-1. Validate schema, data types, missing values and duplicate records.
-2. Study sales trends over time.
-3. Compare sales across stores and product families.
-4. Examine calendar patterns such as day of week, month and holidays where relevant data is available.
-5. Investigate unusual values using business context rather than removing observations blindly.
-6. Develop meaningful visualizations and summarize actionable findings.
-7. Explore a time-aware forecasting baseline and evaluate it using an appropriate validation strategy.
+## Analysis workflow
 
-## Tools
-Python, Pandas, NumPy, Matplotlib, Seaborn and Scikit-learn.
+1. **Data quality:** schema, date range, missing values, duplicate rows, zero and negative sales.
+2. **Exploratory analysis:** daily sales trend, top product families, store contribution and monthly patterns.
+3. **Feature engineering:** calendar fields and per-store/product-family lags (1, 7, 14, 28 days), plus trailing 7/28-day means.
+4. **Forecasting experiment:** compare a lag-7 seasonal baseline with a histogram gradient-boosting regressor.
+5. **Evaluation:** MAE and RMSE on the final 28 calendar days.
+
+The validation is a **rolling one-step-ahead** evaluation: lag features for each date use observations from earlier dates, including actual observations from earlier dates in the validation window. It is not a fixed-origin 28-day forecast. This distinction is documented to avoid overstating the model's multi-day forecasting ability.
+
+## Run locally
+
+From this directory:
+
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.venv\\Scripts\\Activate.ps1
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python run_analysis.py --data data/train.csv --output outputs
+```
+
+Run the unit tests:
+
+```bash
+pytest -q
+```
+
+## Outputs
+
+The script generates:
+
+- `outputs/data_quality_report.json`
+- `outputs/figures/daily_sales_trend.png`
+- `outputs/figures/sales_by_family.png`
+- `outputs/figures/sales_by_store.png`
+- `outputs/figures/monthly_sales_pattern.png`
+- `outputs/model_metrics.json`
+- `outputs/validation_sample.csv`
 
 ## Project structure
-- `notebooks/` — analysis notebooks
-- `visualizations/` — selected charts and figures
-- `data/raw/` — local source data (not tracked by Git)
 
-## Current status
-Project documentation and scope are established. Analytical results, charts and model performance will be added only after they have been produced and validated.
+```text
+01-retail-sales-analysis/
+├── data/
+│   └── README.md
+├── src/
+│   ├── README.md
+│   └── retail_sales.py
+├── tests/
+│   └── test_retail_sales.py
+├── run_analysis.py
+├── requirements.txt
+└── README.md
+```
+
+## Modelling notes and limitations
+
+- The model uses a reproducible sample of up to 180,000 training rows to keep local experimentation practical.
+- Product family is one-hot encoded; store and calendar variables are numeric.
+- The model is trained on log-transformed non-negative sales and predictions are transformed back.
+- This is a first forecasting benchmark, not a production-ready demand planning system.
+- The competition also provides stores, holidays, oil and transactions files. They are not currently used in this first pipeline; adding them requires explicit feature-availability and leakage checks.
+- No model score or business finding is claimed in advance. Metrics and charts are generated from the locally downloaded data.
+
+## Status
+
+**Code and reproducible workflow committed.** Dataset-dependent charts and evaluation results remain to be generated by running the pipeline against the source data.
