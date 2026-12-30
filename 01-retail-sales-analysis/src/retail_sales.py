@@ -166,7 +166,7 @@ def run_one_step_backtest(frame: pd.DataFrame, output_dir: str | Path,
         l2_regularization=1.0, random_state=random_state
     )
     model.fit(train_x, np.log1p(train_y.clip(lower=0)))
-    prediction = np.expm1(model.predict(valid_x)).clip(min=0)
+    prediction = np.maximum(np.expm1(model.predict(valid_x)), 0)
 
     # Seasonal naive baseline: use the same store-family series' previous-week sales.
     baseline = valid["sales_lag_7"].clip(lower=0).to_numpy()
