@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   analyze:
+    # Prevent the bot's own output commit from starting an endless second run.
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -47,6 +49,19 @@ jobs:
       - name: Generate analysis, charts and model metrics
         working-directory: 01-retail-sales-analysis
         run: python run_analysis.py --data data/train.csv --output outputs
+
+      - name: Upload reproducible outputs as a downloadable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: retail-sales-intelligence-results
+          path: 01-retail-sales-analysis/outputs/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Add model metrics to the workflow summary
+        run: |
+          echo '## Retail Sales Intelligence — Model Evaluation' >> "$GITHUB_STEP_SUMMARY"
+          cat 01-retail-sales-analysis/outputs/model_metrics.json >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish reproducible outputs
         run: |
