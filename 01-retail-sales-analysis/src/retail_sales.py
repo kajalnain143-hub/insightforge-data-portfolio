@@ -66,15 +66,14 @@ def add_lag_features(frame: pd.DataFrame) -> pd.DataFrame:
     grouped = result.groupby(KEY_COLUMNS, sort=False)["sales"]
     for lag in (1, 7, 14, 28):
         result[f"sales_lag_{lag}"] = grouped.shift(lag)
-    shifted = result.groupby(KEY_COLUMNS, sort=False)["sales"].shift(1)
-    result["sales_roll_mean_7"] = (
-        shifted.groupby([result[c] for c in KEY_COLUMNS], sort=False)
-        .rolling(7, min_periods=7).mean().reset_index(level=[0, 1], drop=True)
-    )
-    result["sales_roll_mean_28"] = (
-        shifted.groupby([result[c] for c in KEY_COLUMNS], sort=False)
-        .rolling(28, min_periods=28).mean().reset_index(level=[0, 1], drop=True)
-    )
+    # transform preserves the original row index and keeps each store-family
+    # history isolated, avoiding fragile MultiIndex alignment from rolling().
+    result["sales_roll_mean_7"] = result.groupby(
+        KEY_COLUMNS, sort=False
+    )["sales"].transform(lambda values: values.shift(1).rolling(7, min_periods=7).mean())
+    result["sales_roll_mean_28"] = result.groupby(
+        KEY_COLUMNS, sort=False
+    )["sales"].transform(lambda values: values.shift(1).rolling(28, min_periods=28).mean())
     return result
 
 
