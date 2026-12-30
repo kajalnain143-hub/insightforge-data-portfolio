@@ -23,7 +23,7 @@ InsightForge is an independent data and analytics portfolio focused on turning r
 
 | Project | Focus | Status |
 |---|---|---|
-| [Retail Sales Intelligence](./01-retail-sales-analysis/) | Sales trends, business insights and forecasting exploration | In progress |
+| [Retail Sales Intelligence](./01-retail-sales-analysis/) | Reproducible EDA, lag features and rolling one-step forecasting benchmark | Code implemented; dataset run pending |
 | [Customer Churn Prediction](./02-customer-churn/) | Churn analysis and predictive modelling | Planned |
 | [Customer Segmentation](./03-customer-segmentation/) | Customer grouping and behavioural insights | Planned |
 
