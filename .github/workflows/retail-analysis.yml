@@ -1,0 +1,61 @@
+name: Run retail sales analysis
+
+on:
+  push:
+    paths:
+      - "01-retail-sales-analysis/**"
+      - ".github/workflows/retail-analysis.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: 01-retail-sales-analysis/requirements.txt
+
+      - name: Install dependencies
+        working-directory: 01-retail-sales-analysis
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+
+      - name: Download public competition training data
+        working-directory: 01-retail-sales-analysis
+        run: |
+          mkdir -p data
+          curl -fL --retry 3 --retry-delay 5 \
+            "https://huggingface.co/datasets/t4tiana/store-sales-time-series-forecasting/resolve/main/train.csv" \
+            -o data/train.csv
+          test "$(head -n 1 data/train.csv)" = "id,date,store_nbr,family,sales,onpromotion"
+
+      - name: Run unit tests
+        working-directory: 01-retail-sales-analysis
+        run: pytest -q
+
+      - name: Generate analysis, charts and model metrics
+        working-directory: 01-retail-sales-analysis
+        run: python run_analysis.py --data data/train.csv --output outputs
+
+      - name: Publish reproducible outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 01-retail-sales-analysis/outputs
+          if git diff --cached --quiet; then
+            echo "No output changes to commit."
+          else
+            git commit -m "Add generated retail sales analysis results"
+            git push
+          fi
